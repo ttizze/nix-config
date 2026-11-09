@@ -61,8 +61,11 @@
           git pull --prune origin main
         }
 
+        # 引数なしのezaは端末以外の標準入力を読み終わるまで待つため、対話中の端末だけで一覧を出す。
         chpwd() {
-          eza --icons=auto
+          if [[ -t 0 && -t 1 ]]; then
+            eza --icons=auto
+          fi
         }
       '';
     };
