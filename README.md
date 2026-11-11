@@ -14,6 +14,14 @@ Reproducible configuration for `tt` on the Apple Silicon Mac `tinoMac-mini`, plu
 
 Existing unmanaged applications are not removed automatically. Homebrew cleanup is intentionally `none`, and normal activation never upgrades casks.
 
+Launch the installed `/Applications/T3 Code (Beta).app` through **T3 Code (Nix)**
+in Home Manager Apps, or run `t3-code`. This launcher supplies Node.js and npm
+only to T3 Code so its Device Hub installer can run. Quit an existing T3 Code
+process before switching launchers. The app and its device tools retain their
+own update mechanisms; Node.js is not added to the normal CLI environment.
+If an update or direct launch starts T3 Code without this runtime, quit it and
+open **T3 Code (Nix)** again.
+
 ## Commands
 
 Enter the repository shell automatically with direnv, or explicitly:

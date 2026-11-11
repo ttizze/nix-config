@@ -19,6 +19,7 @@
     );
     packages = with pkgs; [
       pinentry_mac
+      t3-code-launcher
     ];
     sessionVariables.SSH_AUTH_SOCK = "/Users/${username}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
   };

@@ -33,6 +33,7 @@ nix eval --json "$config.home.packages" --apply 'packages: map (package: package
     all(.[]; startswith("codex-model-router-") | not) and
     any(.[]; startswith("gnupg-")) and
     any(.[]; startswith("pinentry-mac-")) and
+    any(.[]; . == "t3-code-launcher") and
     all(.[];
       test("^(blueutil|bun|nodejs|pnpm|turso-cli|wrangler|vercel|mise|hermes-agent|tree|wget|xcodegen|fastlane|cmake|ninja)-")
       | not
