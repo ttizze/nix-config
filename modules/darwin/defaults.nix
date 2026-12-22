@@ -1,3 +1,4 @@
+{ config, ... }:
 {
   security.pam.services.sudo_local.touchIdAuth = true;
 
@@ -28,6 +29,9 @@
       ShowStatusBar = true;
       _FXSortFoldersFirst = true;
     };
+
+    CustomUserPreferences."org.swift.swift-build".CompilationCachingCASPath =
+      "${config.users.users.${config.system.primaryUser}.home}/Library/Developer/Xcode/DerivedData/CompilationCache.noindex";
 
     CustomUserPreferences."com.cmuxterm.app" = {
       SUEnableAutomaticChecks = true;

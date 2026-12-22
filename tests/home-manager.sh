@@ -33,6 +33,7 @@ nix eval --json "$config.home.packages" --apply 'packages: map (package: package
     all(.[]; startswith("codex-model-router-") | not) and
     any(.[]; startswith("gnupg-")) and
     any(.[]; startswith("pinentry-mac-")) and
+    any(.[]; . == "ios-test") and
     any(.[]; . == "t3-code-launcher") and
     all(.[];
       test("^(blueutil|bun|nodejs|pnpm|turso-cli|wrangler|vercel|mise|hermes-agent|tree|wget|xcodegen|fastlane|cmake|ninja)-")
@@ -42,7 +43,7 @@ nix eval --json "$config.home.packages" --apply 'packages: map (package: package
 
 nix eval --json "$config.home.file" --apply 'files: builtins.attrNames files' |
   jq -e '
-    any(.[]; endswith("/.config/karabiner/karabiner.json")) and
+    all(.[]; endswith("/.config/karabiner/karabiner.json") | not) and
     any(.[]; endswith("/.config/aerospace/aerospace.toml")) and
     any(.[]; endswith("/.config/zed/settings.json")) and
     any(.[]; endswith(".codex/keybindings.json")) and
@@ -59,6 +60,9 @@ nix eval --json "$config.home.file" --apply 'files: builtins.attrNames files' |
     all(.[]; endswith("/.p10k.zsh") | not) and
     all(.[]; endswith("/.wezterm.lua") | not)
   ' >/dev/null
+
+nix eval --json "$config.home.activation.prepareKarabinerConfig" |
+  jq -e '.after == ["writeBoundary"] and .before == ["linkGeneration"]' >/dev/null
 
 jq -e '
   .profiles[0].simple_modifications[0].from.key_code == "caps_lock" and

@@ -1,0 +1,29 @@
+{
+  "name": "TrainingAI UI tests",
+  "except": [
+    "siri",
+    "search",
+    "icloud",
+    "store",
+    "pim",
+    "web",
+    "family",
+    "health",
+    "apps",
+    "messaging",
+    "connectivity",
+    "telemetry",
+    "mdm",
+    "other"
+  ],
+  "keep": [
+    "com.apple.liveactivitiesd",
+    "com.apple.navd",
+    "com.apple.photoanalysisd",
+    "com.apple.photosface",
+    "com.apple.mediastream.mstreamd",
+    "com.apple.medialibraryd",
+    "com.apple.assetsd",
+    "com.apple.assetsd.nebulad"
+  ]
+}

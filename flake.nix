@@ -68,6 +68,7 @@
         codex = final.callPackage ./pkgs/codex { };
         codex-acp = final.callPackage ./pkgs/codex-acp { };
         dcg = final.callPackage ./pkgs/dcg.nix { };
+        ios-test = final.callPackage ./pkgs/ios-test { };
         t3-code-launcher = final.callPackage ./pkgs/t3-code-launcher { };
       };
       allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "claude-code" ];
@@ -88,22 +89,28 @@
             ./home/tt/linux.nix
           ];
         };
+      mkDarwinHost =
+        hostModule:
+        nix-darwin.lib.darwinSystem {
+          specialArgs = {
+            inherit
+              inputs
+              username
+              overlay
+              allowUnfreePredicate
+              ;
+          };
+          modules = [
+            nix-homebrew.darwinModules.nix-homebrew
+            home-manager.darwinModules.home-manager
+            hostModule
+          ];
+        };
     in
     {
-      darwinConfigurations.tinoMac-mini = nix-darwin.lib.darwinSystem {
-        specialArgs = {
-          inherit
-            inputs
-            username
-            overlay
-            allowUnfreePredicate
-            ;
-        };
-        modules = [
-          nix-homebrew.darwinModules.nix-homebrew
-          home-manager.darwinModules.home-manager
-          ./hosts/tinoMac-mini
-        ];
+      darwinConfigurations = {
+        tinoMac-mini = mkDarwinHost ./hosts/tinoMac-mini;
+        tinoMacBook-Pro = mkDarwinHost ./hosts/tinoMacBook-Pro;
       };
 
       homeConfigurations = {
@@ -132,7 +139,7 @@
           default = pkgs.dcg;
         }
         // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-          inherit (pkgs) t3-code-launcher;
+          inherit (pkgs) ios-test t3-code-launcher;
         }
       );
 
@@ -169,6 +176,7 @@
               '';
         }
         // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          ios-test = pkgs.callPackage ./pkgs/ios-test/test.nix { };
           t3-code-launcher = pkgs.callPackage ./pkgs/t3-code-launcher/test.nix { };
         }
       );

@@ -14,6 +14,8 @@ Reproducible configuration for `tt` on the Apple Silicon Mac `tinoMac-mini`, plu
 
 Existing unmanaged applications are not removed automatically. Homebrew cleanup is intentionally `none`, and normal activation never upgrades casks.
 
+Home Manager initializes Karabiner from `config/karabiner.json` and migrates its old Nix-linked configuration to a writable file. Karabiner owns subsequent edits in `~/.config/karabiner/karabiner.json`, which Home Manager preserves during activation.
+
 Launch the installed `/Applications/T3 Code (Beta).app` through **T3 Code (Nix)**
 in Home Manager Apps, or run `t3-code`. This launcher supplies Node.js and npm
 only to T3 Code so its Device Hub installer can run. Quit an existing T3 Code
@@ -42,6 +44,65 @@ just rollback
 ```
 
 `just apply` refuses the wrong host and a dirty Git worktree. It builds before requesting `sudo`. `just apps-update` is the only command that explicitly upgrades declared Homebrew casks.
+
+## Xcode compilation cache
+
+Swift and Clang builds across repositories share compiled results in
+`~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex`. Keep DerivedData
+separate for each checkout. Xcode does this by default. Scripts that pass
+`-derivedDataPath` can use a checkout-relative path such as `build/DerivedData`.
+Prefix mappings let equivalent inputs match across worktrees, including Swift
+packages. No project edits are required.
+
+At login, the Home Manager `xcode-cache` agent sets the defaults for new apps
+and exits. Relaunch Xcode after activation. The Nix wrappers also supply the
+defaults to `xcodebuild` and `xcrun xcodebuild` in existing shells. A caller's
+`XCODE_XCCONFIG_FILE` takes precedence over the workspace mapping file.
+Pass `COMPILATION_CACHE_ENABLE_CACHING=NO` to `xcodebuild` to skip caching for
+one build.
+
+## Disposable iOS test destinations
+
+On macOS, the Nix profile routes `xcodebuild test` and `test-without-building`
+(including `xcrun xcodebuild`) through `ios-test`. Each explicit iOS Simulator
+destination gets a disposable clone of the requested model and OS. A simulator ID
+selects a model and runtime too. The shorthand `ios-test -scheme App` defaults
+to iPhone 17 Pro.
+
+The wrapper spaces independent simulator test commands 12 seconds apart.
+The first starts immediately after setup. It records the last start in
+`~/.local/state/ios-test/last-launch` and releases the lock before running
+Xcode. Tests can overlap without a cap on concurrent runs. Xcode controls the exact
+boot times and any additional workers within a single command.
+
+When `-only-testing` selects only `TrainingAIUITests/TrainingAIUITests` or its
+methods on a single simulator, the wrapper runs that class directly on its
+disposable destination. It disables nested XCTest workers for that command.
+Separate groups still run concurrently.
+
+For those groups on iOS 18.5 or later, SimSlim 0.16.0 boots each disposable
+device after the 12-second spacing check. Its [profile](pkgs/ios-test/simslim-training-ui.json)
+disables only `com.apple.mediaanalysisd`, `com.apple.mediaanalysisd.service`,
+`com.apple.PosterBoard` and `com.apple.chronod`. The wrapper removes the
+device's overrides after deleting the clone. Older runtimes skip SimSlim.
+Whole targets, mixed suites, multiple destinations and manual simulators
+keep their existing settings.
+
+On first use per model and iOS runtime, the wrapper boots a clean template in
+the private device set at `~/.local/state/ios-test/Templates`. After boot, it
+allows up to a minute for asset extraction to settle, then shuts the template
+down. Concurrent first runs share this setup. Only the clones are passed to
+Xcode. The wrapper rebuilds missing templates and detects changes to the
+runtime build or the template's last boot time.
+
+Each run deletes its own clones on exit. After a crash, the next run checks
+unlocked records in `~/.local/state/ios-test` against the simulator inventory
+before deleting leftovers. No background job runs. Existing devices, other
+platforms and AgentDeviceRunner sessions stay separate.
+
+For tests that require preinstalled data, set `IOS_TEST_ISOLATION=0` for that
+invocation. Xcode's GUI, absolute Apple tool paths and shells without the Nix
+profile on PATH bypass these wrappers.
 
 ## remote-agent build pair
 

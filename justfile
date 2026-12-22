@@ -1,7 +1,7 @@
 set default-list := true
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-host := "tinoMac-mini"
+host := `scutil --get LocalHostName 2>/dev/null || echo tinoMac-mini`
 
 # Run all repository and project-template checks.
 check: check-core check-templates
