@@ -14,6 +14,14 @@ Reproducible configuration for `tt` on the Apple Silicon Mac `tinoMac-mini`, plu
 
 Existing unmanaged applications are not removed automatically. Homebrew cleanup is intentionally `none`, and normal activation never upgrades casks.
 
+Home Manager runs CLIProxyAPI as `org.nix-community.home.cliproxyapi` with the
+Nix-pinned executable and its embedded model catalog. Its private configuration
+and OAuth credentials stay in `~/.cli-proxy-api`, outside the Nix store. An
+explicit `models.catalog` in that private configuration overrides the embedded
+catalog; omit it to follow the packaged model definitions. Logs remain in
+`~/.local/state/cliproxyapi`. Reauthenticate Claude with
+`cliproxyapi -config ~/.cli-proxy-api/config.yaml -claude-login`.
+
 Home Manager initializes Karabiner from `config/karabiner.json` and migrates its old Nix-linked configuration to a writable file. Karabiner owns subsequent edits in `~/.config/karabiner/karabiner.json`, which Home Manager preserves during activation.
 
 Launch the installed `/Applications/T3 Code (Beta).app` through **T3 Code (Nix)**

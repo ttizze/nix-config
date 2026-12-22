@@ -11,6 +11,25 @@
     ../../modules/home/bex-builder.nix
   ];
 
+  launchd.agents.cliproxyapi = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "/usr/bin/caffeinate"
+        "-i"
+        (lib.getExe pkgs.cliproxyapi)
+        "-config"
+        "${config.home.homeDirectory}/.cli-proxy-api/config.yaml"
+        "-local-model"
+      ];
+      WorkingDirectory = "${config.home.homeDirectory}/.cli-proxy-api";
+      KeepAlive = true;
+      RunAtLoad = true;
+      StandardOutPath = "${config.xdg.stateHome}/cliproxyapi/service.log";
+      StandardErrorPath = "${config.xdg.stateHome}/cliproxyapi/service-error.log";
+    };
+  };
+
   # Xcode launched from the Dock does not inherit shell initialization.
   launchd.agents.xcode-cache = {
     enable = true;
@@ -27,12 +46,16 @@
   };
 
   home = {
+    activation.createCLIProxyDirectories = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run mkdir -p -m 700 -- ${lib.escapeShellArg "${config.home.homeDirectory}/.cli-proxy-api"} ${lib.escapeShellArg "${config.xdg.stateHome}/cliproxyapi"}
+    '';
     homeDirectory = "/Users/${username}";
     # Keep Claude settings editable; changes remain visible in agent-config's Git diff.
     file.".claude/settings.json".source = lib.mkForce (
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/ghq/github.com/ttizze/agent-config/claude/settings.json"
     );
     packages = with pkgs; [
+      cliproxyapi
       ios-test
       pinentry_mac
       t3-code-launcher

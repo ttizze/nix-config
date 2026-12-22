@@ -19,7 +19,14 @@ nix eval --json "$config.programs.git.settings.alias.clean-gone" | jq -e 'type =
 nix eval --json "$config.programs.ssh.includes" | jq -e 'index("~/.ssh/1Password/config") and index("~/.ssh/config.local")' >/dev/null
 nix eval --raw "$config.home.sessionVariables.SSH_AUTH_SOCK" | grep -Fqx '/Users/tt/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock'
 nix eval --json "$config.launchd.agents" --apply 'agents: builtins.attrNames agents' |
-  jq -e 'index("codex-cli-path") == null and index("codex-model-router") == null and index("iroh-ssh") != null' >/dev/null
+  jq -e 'index("codex-cli-path") == null and index("codex-model-router") == null and index("iroh-ssh") != null and index("cliproxyapi") != null' >/dev/null
+nix eval --json "$config.launchd.agents.cliproxyapi.config" |
+  jq -e '
+    .ProgramArguments[0:2] == ["/usr/bin/caffeinate", "-i"] and
+    (.ProgramArguments[2] | startswith("/nix/store/")) and
+    .ProgramArguments[3:] == ["-config", "/Users/tt/.cli-proxy-api/config.yaml", "-local-model"] and
+    .KeepAlive == true and .RunAtLoad == true
+  ' >/dev/null
 nix eval --json "$config.programs.ssh.settings" --apply builtins.attrNames | jq -e 'index("bex-wsl") != null' >/dev/null
 nix eval --json "$config.home.packages" --apply 'packages: map (package: package.name) packages' |
   jq -e '
@@ -28,6 +35,7 @@ nix eval --json "$config.home.packages" --apply 'packages: map (package: package
     any(.[]; . == "codex-0.179.0") and
     any(.[]; . == "codex-acp-2.3.0") and
     any(.[]; startswith("circleback-cli-")) and
+    any(.[]; . == "cliproxyapi-8.1.36") and
     any(.[]; startswith("dcg-")) and
     all(.[]; startswith("opencodex-") | not) and
     all(.[]; startswith("codex-model-router-") | not) and
