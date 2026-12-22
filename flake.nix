@@ -60,8 +60,12 @@
         "x86_64-linux"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
-      overlay = final: _prev: {
+      overlay = final: prev: {
+        claude-code = prev.claude-code.override {
+          manifest = builtins.fromJSON (builtins.readFile ./pkgs/claude-code/manifest.zst.json);
+        };
         circleback-cli = final.callPackage ./pkgs/circleback-cli { };
+        codex = final.callPackage ./pkgs/codex { };
         codex-acp = final.callPackage ./pkgs/codex-acp { };
         dcg = final.callPackage ./pkgs/dcg.nix { };
         t3-code-launcher = final.callPackage ./pkgs/t3-code-launcher { };
@@ -120,6 +124,8 @@
           inherit (pkgs)
             circleback-cli
             claude-agent-acp
+            claude-code
+            codex
             codex-acp
             dcg
             ;
@@ -138,6 +144,8 @@
         {
           circleback-cli = pkgs.circleback-cli;
           claude-agent-acp = pkgs.claude-agent-acp;
+          claude-code = pkgs.claude-code;
+          codex = pkgs.codex;
           codex-acp = pkgs.codex-acp;
           dcg = pkgs.dcg;
         }

@@ -20,6 +20,7 @@
     casks = [
       "1password"
       "1password-cli"
+      "antigravity"
       {
         name = "nikitabobko/tap/aerospace";
         trusted = true;

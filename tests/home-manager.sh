@@ -25,7 +25,7 @@ nix eval --json "$config.home.packages" --apply 'packages: map (package: package
   jq -e '
     any(.[]; startswith("claude-code-")) and
     any(.[]; . == "claude-agent-acp-0.93.0") and
-    any(.[]; startswith("codex-")) and
+    any(.[]; . == "codex-0.179.0") and
     any(.[]; . == "codex-acp-2.3.0") and
     any(.[]; startswith("circleback-cli-")) and
     any(.[]; startswith("dcg-")) and
