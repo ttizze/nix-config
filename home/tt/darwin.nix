@@ -57,9 +57,11 @@ in
   };
 
   home = {
-    activation.createCLIProxyDirectories = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run mkdir -p -m 700 -- ${lib.escapeShellArg "${config.home.homeDirectory}/.cli-proxy-api"} ${lib.escapeShellArg "${config.xdg.stateHome}/cliproxyapi"}
-    '';
+    activation.createCLIProxyDirectories =
+      lib.hm.dag.entryBetween [ "setupLaunchAgents" ] [ "writeBoundary" ]
+        ''
+          run install -d -m 700 -- ${lib.escapeShellArg "${config.home.homeDirectory}/.cli-proxy-api"} ${lib.escapeShellArg "${config.xdg.stateHome}/cliproxyapi"}
+        '';
     homeDirectory = "/Users/${username}";
     file.".claude/settings.json".source = lib.mkForce (agentConfig "claude/settings.json");
     file.".claude/skills/review-before-merge" = reviewSkill;

@@ -75,6 +75,8 @@ nix eval --json "$config.home.file" --apply 'files: builtins.attrNames files' |
 nix eval --json "$config.home.file" --apply 'files: [ files.".claude/skills/review-before-merge".recursive files.".codex/skills/review-before-merge".recursive ]' |
   jq -e '. == [false, false]' >/dev/null
 
+nix eval --json "$config.home.activation.createCLIProxyDirectories" |
+  jq -e '.after == ["writeBoundary"] and .before == ["setupLaunchAgents"]' >/dev/null
 nix eval --json "$config.home.activation.prepareKarabinerConfig" |
   jq -e '.after == ["writeBoundary"] and .before == ["linkGeneration"]' >/dev/null
 
