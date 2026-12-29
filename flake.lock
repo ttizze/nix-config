@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794477879,
-        "narHash": "sha256-jxXAs9/fSqdEKzgD8Rdz7r3MP3gHUNjpEaK6jnHsFsY=",
+        "lastModified": 1798560358,
+        "narHash": "sha256-AUTEvDDpMGXjZsKJ2sJoPbqcfykT0GbQ5bLE4Ci6wFU=",
         "ref": "main",
-        "rev": "ddc4b0a0bba68f1b3c45a2ca3225899887f760c8",
-        "revCount": 42,
+        "rev": "57b70b2ee8129798460ff3385025e821ea513f67",
+        "revCount": 49,
         "type": "git",
         "url": "ssh://git@github.com/ttizze/agent-config.git"
       },
