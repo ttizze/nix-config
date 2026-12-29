@@ -91,7 +91,7 @@
           ];
         };
       mkDarwinHost =
-        hostModule:
+        localHostName: computerName:
         nix-darwin.lib.darwinSystem {
           specialArgs = {
             inherit
@@ -104,14 +104,15 @@
           modules = [
             nix-homebrew.darwinModules.nix-homebrew
             home-manager.darwinModules.home-manager
-            hostModule
+            ./hosts/mac.nix
+            { networking = { inherit computerName localHostName; }; }
           ];
         };
     in
     {
-      darwinConfigurations = {
-        tinoMac-mini = mkDarwinHost ./hosts/tinoMac-mini;
-        tinoMacBook-Pro = mkDarwinHost ./hosts/tinoMacBook-Pro;
+      darwinConfigurations = builtins.mapAttrs mkDarwinHost {
+        tinoMac-mini = "tのMac mini";
+        tinoMacBook-Pro = "tのMacBook Pro";
       };
 
       homeConfigurations = {

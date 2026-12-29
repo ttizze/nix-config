@@ -10,7 +10,10 @@ nix eval --raw "$config.nix.package.pname" | grep -qx 'lix'
 nix eval --json "$config.nix.gc.automatic" | jq -e '. == true' >/dev/null
 nix eval --raw "$config.time.timeZone" | grep -qx 'Asia/Tokyo'
 nix eval --raw "$config.networking.computerName" | grep -qx 'tのMac mini'
-nix eval --raw "$config.networking.localHostName" | grep -qx 'tinoMac-mini'
+for host in tinoMac-mini tinoMacBook-Pro; do
+  nix eval --raw ".#darwinConfigurations.$host.config.networking.localHostName" | grep -qx "$host"
+  nix eval --raw ".#darwinConfigurations.$host.system.drvPath" >/dev/null
+done
 
 nix eval --json "$config.security.pam.services.sudo_local.touchIdAuth" | jq -e '. == true' >/dev/null
 nix eval --json "$config.networking.applicationFirewall" |

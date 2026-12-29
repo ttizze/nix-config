@@ -1,4 +1,4 @@
-{ lib, pkgs, username, ... }:
+{ pkgs, username, ... }:
 {
   nix = {
     enable = true;
@@ -28,11 +28,6 @@
   };
 
   programs.zsh.enable = true;
-
-  networking = {
-    computerName = lib.mkDefault "tのMac mini";
-    localHostName = lib.mkDefault "tinoMac-mini";
-  };
 
   time.timeZone = "Asia/Tokyo";
 

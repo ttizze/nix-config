@@ -1,6 +1,6 @@
 # nix-config
 
-Reproducible configuration for `tt` on the Apple Silicon Mac `tinoMac-mini`, plus the shared interactive CLI environment used on Linux hosts.
+Reproducible configuration for `tt` on the Apple Silicon Macs `tinoMac-mini` and `tinoMacBook-Pro`, plus the shared interactive CLI environment used on Linux hosts. `just` selects a Mac's configuration by its local host name.
 
 ## Ownership
 

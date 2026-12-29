@@ -7,15 +7,10 @@
 }:
 {
   imports = [
-    ../../modules/darwin/system.nix
-    ../../modules/darwin/defaults.nix
-    ../../modules/darwin/homebrew.nix
+    ../modules/darwin/system.nix
+    ../modules/darwin/defaults.nix
+    ../modules/darwin/homebrew.nix
   ];
-
-  networking = {
-    computerName = "tのMacBook Pro";
-    localHostName = "tinoMacBook-Pro";
-  };
 
   nixpkgs = {
     hostPlatform = "aarch64-darwin";
@@ -29,8 +24,8 @@
     backupFileExtension = "hm-backup";
     extraSpecialArgs = { inherit inputs username; };
     users.${username}.imports = [
-      ../../home/tt/common.nix
-      ../../home/tt/darwin.nix
+      ../home/tt/common.nix
+      ../home/tt/darwin.nix
     ];
   };
 }
