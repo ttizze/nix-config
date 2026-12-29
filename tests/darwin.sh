@@ -40,6 +40,7 @@ nix eval --json "$config.homebrew.casks" |
     "1password-cli",
     "antigravity",
     "nikitabobko/tap/aerospace",
+    "beeper",
     "chatgpt",
     "claude",
     "cmux",

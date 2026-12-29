@@ -25,6 +25,7 @@
         name = "nikitabobko/tap/aerospace";
         trusted = true;
       }
+      "beeper"
       "chatgpt"
       "claude"
       "cmux"
