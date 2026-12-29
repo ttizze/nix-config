@@ -15,6 +15,7 @@ check-core:
     bash tests/eval.sh
     bash tests/home-manager.sh
     bash tests/packages.sh
+    bash tests/dcg.sh
     bash tests/darwin.sh
     bash tests/structure.sh
     nix flake check --show-trace

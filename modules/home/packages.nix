@@ -17,4 +17,6 @@
     ripgrep
     yq-go
   ];
+
+  xdg.configFile."dcg/config.toml".source = ../../config/dcg.toml;
 }

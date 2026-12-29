@@ -54,6 +54,8 @@ nix eval --json "$config.home.file" --apply 'files: builtins.attrNames files' |
     all(.[]; endswith("/.config/karabiner/karabiner.json") | not) and
     any(.[]; endswith("/.config/aerospace/aerospace.toml")) and
     any(.[]; endswith("/.config/zed/settings.json")) and
+    any(.[]; endswith("/.config/dcg/config.toml")) and
+    any(.[]; endswith(".local/bin/dcg")) and
     any(.[]; endswith(".codex/keybindings.json")) and
     any(.[]; endswith(".codex/rules/default.rules")) and
     any(.[]; endswith(".codex/skills/use-1password-profile")) and

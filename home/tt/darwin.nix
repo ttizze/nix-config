@@ -54,6 +54,8 @@
     file.".claude/settings.json".source = lib.mkForce (
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/ghq/github.com/ttizze/agent-config/claude/settings.json"
     );
+    # Codex trusts its dcg hook at this path; changing the path would disable the hook until reviewed.
+    file.".local/bin/dcg".source = lib.getExe pkgs.dcg;
     packages = with pkgs; [
       cliproxyapi
       ios-test

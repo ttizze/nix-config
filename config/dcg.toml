@@ -1,0 +1,54 @@
+# Policy for dcg, the hook that inspects shell commands before Claude Code and
+# Codex run them. Neither agent asks for permission, so every denial stops work.
+# Deny only what destroys data: uncommitted changes and Git history, directory
+# trees, disks, and credential files. tests/dcg.sh covers both sides.
+
+[general]
+# Home Manager owns the version, and agent-config owns the hook registration.
+self_heal_hook = false
+update_pin = true
+# A timeout is a denial, and each relaxed match below adds another evaluation.
+hook_timeout_ms = 5000
+
+[packs]
+disabled = ["windows"]
+
+# dcg could not analyze the command, which does not make it destructive.
+[policy.packs]
+"heredoc.posix" = "log"
+"heredoc.powershell" = "log"
+
+[policy.rules]
+"core.git:branch-dynamic-token" = "log"
+"heredoc.shell:launcher-unverified" = "log"
+"heredoc.python:exec_sink.argv_unverified" = "log"
+"heredoc.python:subprocess_call.argv_unverified" = "log"
+"heredoc.python:subprocess_check_call.argv_unverified" = "log"
+"heredoc.python:subprocess_check_output.argv_unverified" = "log"
+"heredoc.python:subprocess_popen.argv_unverified" = "log"
+"heredoc.python:subprocess_run.argv_unverified" = "log"
+# Writing and moving files. dcg also reads ">" in embedded code as a redirect,
+# often to a path it guesses could be a credential; overrides.block names those.
+"core.filesystem:credential-file-write" = "log"
+"core.filesystem:mv-dynamic-path" = "log"
+"core.filesystem:mv-sensitive-source-root-home" = "log"
+"core.filesystem:redirect-truncate-dynamic-path" = "log"
+"core.filesystem:redirect-truncate-root-home" = "log"
+# Deleting one file or an empty directory, which dcg allows through rm and rmdir.
+"core.filesystem:unlink-general" = "log"
+"heredoc.python:os_remove" = "log"
+"heredoc.python:os_rmdir" = "log"
+"heredoc.python:os_unlink" = "log"
+"heredoc.python:pathlib_rmdir" = "log"
+"heredoc.python:pathlib_unlink" = "log"
+
+# Contents of the macOS temporary directory. dcg only exempts /tmp and /var/tmp.
+[rules."core.filesystem:rm-rf-root-home"]
+exempt_target_globs = ["/var/folders/*/*/T/**", "/private/var/folders/*/*/T/**"]
+
+[rules."core.filesystem:rm-recursive-root-home"]
+exempt_target_globs = ["/var/folders/*/*/T/**", "/private/var/folders/*/*/T/**"]
+
+[[overrides.block]]
+pattern = '''(?:>|\b(?:tee|cp|mv|ln|install)\s(?:[^;&|<>\n]*\s)?)\s*["']?(?:~|\$\{?HOME\}?|/Users/[^/\s"']+)["']?/\.(?:(?:ssh|aws|gnupg)/|(?:netrc|npmrc|zshrc|zshenv|zprofile|bashrc|bash_profile|profile)\b)[^\s;&|<>]*\s*(?:$|[;&|<>)#\n\d])'''
+reason = "Writes a credential or shell startup file."

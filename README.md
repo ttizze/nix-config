@@ -24,6 +24,11 @@ catalog; omit it to follow the packaged model definitions. Logs remain in
 
 Home Manager initializes Karabiner from `config/karabiner.json` and migrates its old Nix-linked configuration to a writable file. Karabiner owns subsequent edits in `~/.config/karabiner/karabiner.json`, which Home Manager preserves during activation.
 
+dcg inspects the shell commands that Claude Code and Codex run and stops the ones
+that destroy data. Its policy is `config/dcg.toml`. When it stops ordinary work,
+add the command to `tests/fixtures/dcg/allow.jsonl`, relax the rule named in the
+denial, and run `bash tests/dcg.sh`.
+
 Launch the installed `/Applications/T3 Code (Beta).app` through **T3 Code (Nix)**
 in Home Manager Apps, or run `t3-code`. This launcher supplies Node.js and npm
 only to T3 Code so its Device Hub installer can run. Quit an existing T3 Code
