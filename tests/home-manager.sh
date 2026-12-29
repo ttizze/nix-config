@@ -71,6 +71,10 @@ nix eval --json "$config.home.file" --apply 'files: builtins.attrNames files' |
     all(.[]; endswith("/.wezterm.lua") | not)
   ' >/dev/null
 
+# A recursive link would write through the skill's folder link into agent-config.
+nix eval --json "$config.home.file" --apply 'files: [ files.".claude/skills/review-before-merge".recursive files.".codex/skills/review-before-merge".recursive ]' |
+  jq -e '. == [false, false]' >/dev/null
+
 nix eval --json "$config.home.activation.prepareKarabinerConfig" |
   jq -e '.after == ["writeBoundary"] and .before == ["linkGeneration"]' >/dev/null
 
