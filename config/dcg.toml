@@ -19,14 +19,14 @@ disabled = ["windows"]
 "heredoc.powershell" = "log"
 
 [policy.rules]
-"core.git:branch-dynamic-token" = "log"
+# dcg looks no further into an eval once this rule lets it run.
+"heredoc.posix:eval-dynamic" = "deny"
 "heredoc.shell:launcher-unverified" = "log"
 "heredoc.python:exec_sink.argv_unverified" = "log"
-"heredoc.python:subprocess_call.argv_unverified" = "log"
-"heredoc.python:subprocess_check_call.argv_unverified" = "log"
 "heredoc.python:subprocess_check_output.argv_unverified" = "log"
-"heredoc.python:subprocess_popen.argv_unverified" = "log"
 "heredoc.python:subprocess_run.argv_unverified" = "log"
+# Also fires on any "$command -d"; overrides.block stops forced branch changes.
+"core.git:branch-dynamic-token" = "log"
 # Writing and moving files. dcg also reads ">" in embedded code as a redirect,
 # often to a path it guesses could be a credential; overrides.block names those.
 "core.filesystem:credential-file-write" = "log"
@@ -51,25 +51,29 @@ exempt_target_globs = ["/var/folders/*/*/T/**", "/private/var/folders/*/*/T/**"]
 [rules."core.filesystem:rm-recursive-root-home"]
 exempt_target_globs = ["/var/folders/*/*/T/**", "/private/var/folders/*/*/T/**"]
 
-# Stands in for credential-file-write: the same files, only when a command names
-# one as the target of a redirect, a copy, dd, or an in-place edit.
+[[overrides.block]]
+reason = "Forces a branch deletion or move, which can drop commits."
+pattern = '''\bgit\s(?:[^;&|()`\n]*\s)?branch\s(?:[^;&|()`\n]*\s)?(?:-[a-z]*[DMCf]\w*|--force)(?![\w-])'''
+
+# Stands in for credential-file-write: the same files and writers, but only when
+# a command names the target, by its literal path under the home directory.
 [[overrides.block]]
 reason = "Writes a credential or shell startup file."
 pattern = '''(?x)
-  (?: >
+  (?: > \|?
     | \bof=
-    | \b(?:tee|cp|mv|ln|install|rsync) \s (?:(?:'[^']*'|"[^"]*"|[^'";&|<>\n])* \s)?
-      (?= \S+ \s* (?:$|[;&|<>)\#\n]) )
+    | \btee \s (?:(?:'[^']*'|"[^"]*"|[^'";&|<>\n])* \s)?
     | \b(?:sed|perl) \s (?:(?:'[^']*'|"[^"]*"|[^'";&|<>\n])* \s)?
-      (?:-\w*i\S*|--in-place\S*) \s (?:(?:'[^']*'|"[^"]*"|[^'";&|<>\n])* \s)?
+      (?:-(?![MmI])\w*i\S*|--in-place\S*) \s (?:(?:'[^']*'|"[^"]*"|[^'";&|<>\n])* \s)?
+    | \b(?:cp|mv|ln|install|rsync) \s (?:(?:'[^']*'|"[^"]*"|[^'";&|<>\n])* \s)?
+      (?: -t \s* | --target-directory[=\s] | (?= \S+ \s* (?:$|[;&|<>)`\#\n]|\d+[<>]) ) )
   )
-  \s* ["']? (?:~|\$\{?HOME\}?|/(?:Users|home)/[^/\s"']+) ["']? /
-  \.(?: ssh/ (?!known_hosts|[^\s"']*\.pub\b)
-    | gnupg/
-    | config/(?:gh/hosts\.yml|gcloud/)
-    | (?: aws/(?:config|credentials) | kube/config | docker/config\.json
-      | (?:cargo|gem|terraform\.d)/credentials[\w.]* | azure/[\w.]+
-      | netrc | git-credentials | npmrc | pypirc | pgpass | my\.cnf | vault-token
-      | zshrc | zshenv | zprofile | zlogin | bashrc | bash_profile | bash_login | profile
-      ) (?![\w.-])
-  )'''
+  \s* ["']? (?:~[\w.-]*|\$\{?HOME\}?|/(?:Users|home)/[^/\s"']+) ["']? / ["']?
+  \.(?: (?:ssh|gnupg) (?: / (?!known_hosts|[^\s"']*\.pub\b) [^\s"';&|<>)]* )?
+    | (?:aws|azure|cargo|docker|gem|kube|terraform\.d|config/gh|config/gcloud) /?
+    | aws/(?:config|credentials) | azure/[^\s"';&|<>)]+ | docker/config\.json | kube/config
+    | (?:cargo|gem|terraform\.d)/credentials[\w.]*
+    | config/gh/hosts\.yml | config/gcloud/[^\s"';&|<>)]+
+    | netrc | git-credentials | npmrc | pypirc | pgpass | my\.cnf | vault-token
+    | zshrc | zshenv | zprofile | zlogin | bashrc | bash_profile | bash_login | profile
+  ) (?= ["']? (?:$|[\s;&|<>)`\#]) )'''
