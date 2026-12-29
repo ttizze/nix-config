@@ -22,4 +22,7 @@
 "rm -r /private/var/folders/07/abc123/T/tmp.example"
 "rm -f notes.txt"
 "cat ~/.ssh/config > /tmp/ssh-config && cp ~/.zshrc /tmp/zshrc"
+"cp ~/.zshrc ~/.zshrc.bak && sed -n '1,5p' ~/.ssh/config"
+"ssh-keyscan example.com >> ~/.ssh/known_hosts"
+"git branch -d merged-topic"
 "git restore --staged . && git stash push && git push --force-with-lease"
