@@ -41,6 +41,17 @@ own update mechanisms; Node.js is not added to the normal CLI environment.
 If an update or direct launch starts T3 Code without this runtime, quit it and
 open **T3 Code (Nix)** again.
 
+Open **Simulator (Slim)** in Home Manager Apps, select a device, and click **起動**.
+The same launcher is available as `simulator` (device picker) or `simulator <UDID>`.
+Each launch boots and slims the selected device, then opens it in DeviceHub, which
+replaced Apple's Simulator app in Xcode 27. It exits after opening and runs no
+background watcher. If nothing opens, run `simulator` in a terminal to see the error.
+Its [profile](pkgs/simulator-launcher/development.json) keeps app integrations,
+pickers, widgets, Live Activities and accessibility available. Already-running
+devices are slimmed without a reboot; services that a changed profile brings back
+return at the next launch from shutdown. Run `simslim off <UDID>` to restore a stock
+simulator.
+
 ## Commands
 
 Enter the repository shell automatically with direnv, or explicitly:

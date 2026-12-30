@@ -15,7 +15,7 @@ from pathlib import Path
 ACTIONS = {"test", "test-without-building"}
 TOOLS = Path(sys.argv[1])
 START_INTERVAL = float(sys.argv[2])
-SIMSLIM, SLIM_PROFILE = sys.argv[3:5]
+SIMSLIM, SLIM_PROFILE, CLONE_PREFIX = sys.argv[3:6]
 STATE = Path.home() / ".local/state/ios-test"
 TEMPLATES = STATE / "Templates"
 PRIVATE = ("--set", TEMPLATES)
@@ -272,8 +272,8 @@ def cleanup(path, fd):
 
 def reclaim():
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    for path in STATE.glob("ios-test-*"):
-        if not re.fullmatch(r"ios-test-[0-9a-f]{32}", path.name):
+    for path in STATE.glob(f"{CLONE_PREFIX}*"):
+        if not re.fullmatch(re.escape(CLONE_PREFIX) + "[0-9a-f]{32}", path.name):
             continue
         try:
             fd = os.open(
@@ -287,7 +287,7 @@ def reclaim():
 
 @contextmanager
 def temporary_device(source):
-    path = STATE / f"ios-test-{uuid.uuid4().hex}"
+    path = STATE / f"{CLONE_PREFIX}{uuid.uuid4().hex}"
     # Darwin's O_EXLOCK acquires a per-device lock as the file is opened.
     fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_EXLOCK, 0o600)
     with os.fdopen(fd, "r+b"):
@@ -390,6 +390,6 @@ def main(tool, args):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[5], sys.argv[6:]))
+        sys.exit(main(sys.argv[6], sys.argv[7:]))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         sys.exit(f"ios-test: {error}")

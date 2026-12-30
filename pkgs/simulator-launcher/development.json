@@ -1,0 +1,19 @@
+{
+  "name": "development",
+  "description": "Keep app integrations, pickers, widgets, Live Activities and accessibility available during development.",
+  "except": [
+    "icloud",
+    "store",
+    "web",
+    "pim",
+    "photos",
+    "search"
+  ],
+  "keep": [
+    "com.apple.chronod",
+    "com.apple.liveactivitiesd",
+    "com.apple.navd",
+    "com.apple.accessibility.axassetsd",
+    "com.apple.corespeechd"
+  ]
+}

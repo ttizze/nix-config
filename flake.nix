@@ -72,6 +72,7 @@
         ios-test = final.callPackage ./pkgs/ios-test { };
         launcherApp = final.callPackage ./pkgs/launcher-app.nix { };
         simslim = final.callPackage ./pkgs/simslim.nix { };
+        simulator-launcher = final.callPackage ./pkgs/simulator-launcher { };
         t3-code-launcher = final.callPackage ./pkgs/t3-code-launcher { };
       };
       allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "claude-code" ];
@@ -147,6 +148,7 @@
             cliproxyapi
             ios-test
             simslim
+            simulator-launcher
             t3-code-launcher
             ;
         }
@@ -187,6 +189,7 @@
         // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           cliproxyapi = pkgs.cliproxyapi;
           ios-test = pkgs.callPackage ./pkgs/ios-test/test.nix { };
+          simulator-launcher = pkgs.callPackage ./pkgs/simulator-launcher/test.nix { };
           t3-code-launcher = pkgs.callPackage ./pkgs/t3-code-launcher/test.nix { };
         }
       );

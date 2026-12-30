@@ -9,6 +9,8 @@
   startInterval ? 12,
 }:
 let
+  # Xcode needs the disposable devices among the user's own; their names tell them apart.
+  clonePrefix = "ios-test-";
   # Projects and Swift packages have different PROJECT_DIRs in the same checkout.
   cacheEnvironment = {
     COMPILATION_CACHE_ENABLE_CACHING_DEFAULT = "YES";
@@ -24,7 +26,7 @@ let
 in
 runCommand "ios-test"
   {
-    passthru = { inherit cacheEnvironment; };
+    passthru = { inherit cacheEnvironment clonePrefix; };
     meta = {
       description = "Run iOS simulator tests on disposable destinations";
       mainProgram = "ios-test";
@@ -47,7 +49,8 @@ runCommand "ios-test"
       exec ${toolsDir}/"$tool" "$@"
     fi
     exec ${python3}/bin/python3 -IS ${./ios_test.py} ${toolsDir} ${toString startInterval} \
-      ${simslim}/bin/simslim ${./simslim-training-ui.json} "$tool" "$@"
+      ${simslim}/bin/simslim ${./simslim-training-ui.json} \
+      ${clonePrefix} "$tool" "$@"
     SH
     chmod +x "$out/bin/ios-test"
     ln -s ios-test "$out/bin/xcodebuild"

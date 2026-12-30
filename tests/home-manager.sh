@@ -42,6 +42,8 @@ nix eval --json "$config.home.packages" --apply 'packages: map (package: package
     any(.[]; startswith("gnupg-")) and
     any(.[]; startswith("pinentry-mac-")) and
     any(.[]; . == "ios-test") and
+    any(.[]; startswith("simslim-")) and
+    any(.[]; . == "simulator-launcher") and
     any(.[]; . == "t3-code-launcher") and
     all(.[];
       test("^(blueutil|bun|nodejs|pnpm|turso-cli|wrangler|vercel|mise|hermes-agent|tree|wget|xcodegen|fastlane|cmake|ninja)-")
