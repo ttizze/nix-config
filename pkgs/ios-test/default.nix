@@ -1,24 +1,12 @@
 {
-  fetchurl,
   lib,
   python3,
   runCommand,
   runtimeShell,
+  simslim,
   writeText,
   toolsDir ? "/usr/bin",
   startInterval ? 12,
-  simslim ?
-    let
-      version = "0.16.0";
-      archive = fetchurl {
-        url = "https://github.com/MobAI-App/simslim/releases/download/v${version}/simslim-v${version}-macos-arm64.tar.gz";
-        hash = "sha256-NiSuntn+IvmtdPUO8p037ZD36Z6vSbTJ5ix7GawNcq0=";
-      };
-    in
-    runCommand "simslim-${version}" { } ''
-      tar -xzf ${archive} simslim
-      install -m755 simslim "$out"
-    '',
 }:
 let
   # Projects and Swift packages have different PROJECT_DIRs in the same checkout.
@@ -59,7 +47,7 @@ runCommand "ios-test"
       exec ${toolsDir}/"$tool" "$@"
     fi
     exec ${python3}/bin/python3 -IS ${./ios_test.py} ${toolsDir} ${toString startInterval} \
-      ${simslim} ${./simslim-training-ui.json} "$tool" "$@"
+      ${simslim}/bin/simslim ${./simslim-training-ui.json} "$tool" "$@"
     SH
     chmod +x "$out/bin/ios-test"
     ln -s ios-test "$out/bin/xcodebuild"

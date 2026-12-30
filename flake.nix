@@ -70,6 +70,8 @@
         codex-acp = final.callPackage ./pkgs/codex-acp { };
         dcg = final.callPackage ./pkgs/dcg.nix { };
         ios-test = final.callPackage ./pkgs/ios-test { };
+        launcherApp = final.callPackage ./pkgs/launcher-app.nix { };
+        simslim = final.callPackage ./pkgs/simslim.nix { };
         t3-code-launcher = final.callPackage ./pkgs/t3-code-launcher { };
       };
       allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "claude-code" ];
@@ -141,7 +143,12 @@
           default = pkgs.dcg;
         }
         // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-          inherit (pkgs) cliproxyapi ios-test t3-code-launcher;
+          inherit (pkgs)
+            cliproxyapi
+            ios-test
+            simslim
+            t3-code-launcher
+            ;
         }
       );
 

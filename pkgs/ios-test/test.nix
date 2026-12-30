@@ -14,7 +14,7 @@ let
   '';
   package = ios-test.override {
     toolsDir = "${tools}/bin";
-    simslim = "${tools}/bin/simslim";
+    simslim = tools;
     startInterval = 0.3;
   };
 in
